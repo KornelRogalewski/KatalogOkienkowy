@@ -41,6 +41,16 @@ namespace KatalogOkienkowy
         {
             EtykietaLiczbaProduktow.Text = produkty.Count.ToString();
             EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+
+            //zadanie 3
+            if (produkty.Count > 0)
+            {
+                PrzyciskUsun.IsEnabled = true;
+            }
+            else
+            {
+                PrzyciskUsun.IsEnabled = false;
+            }
         }
         private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
@@ -49,13 +59,29 @@ namespace KatalogOkienkowy
 
         private void UsunProdukt(object sender, RoutedEventArgs e)
         {
-            produkty.RemoveAt(produkty.Count - 1);
-            AktualizujStatystyki();
+            if (produkty.Count > 0)
+            {
+                // zadanie 2
+                MessageBoxResult result = MessageBox.Show($"Usunąć produkt {produkty[produkty.Count - 1].Nazwa}?",
+                                          "Usuwanie produktu",
+                                          MessageBoxButton.YesNo,
+                                          MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    produkty.RemoveAt(produkty.Count - 1);
+                }
+                AktualizujStatystyki();
+            }
+            else
+            {
+                // zadanie 1
+                MessageBox.Show("Brak produktów do usunięcia.", "Komunikat", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
         }
 
         private void ZamykanieOkna(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            //MessageBox.Show("");
             MessageBoxResult result = MessageBox.Show("Zamknąć katalog?", 
                                                       "Zamknięcie", 
                                                       MessageBoxButton.YesNo, 
