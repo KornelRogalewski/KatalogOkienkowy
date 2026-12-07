@@ -34,30 +34,40 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Nazwa produktu:" VerticalAlignment="Center"/>
-            <TextBox x:Name="EtykietaNazwa" Grid.Row="0" Grid.Column="1" Margin="0 10"/>
+            <TextBox x:Name="EtykietaNazwa" Grid.Row="0" Grid.Column="1" Margin="0 10" TextChanged="ZmianaTekstu"/>
+            
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Cena:" VerticalAlignment="Center"/>
-            <TextBox x:Name="EtykietaCena" Grid.Row="1" Grid.Column="1" Margin="0 10"/>
+            <TextBox x:Name="EtykietaCena" Grid.Row="1" Grid.Column="1" Margin="0 10" TextChanged="ZmianaTekstu"/>
+            
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Ilość:" VerticalAlignment="Center"/>
-            <TextBox x:Name="EtykietaIlosc" Grid.Row="2" Grid.Column="1" Margin="0 10"/>
+            <TextBox x:Name="EtykietaIlosc" Grid.Row="2" Grid.Column="1" Margin="0 10" TextChanged="ZmianaTekstu"/>
+            
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Kategoria:"
                        VerticalAlignment="Center"/>
 
-            <ComboBox x:Name="ComboBoxKategoria" Grid.Row="3" Grid.Column="1" Margin="0 10">
+            <ComboBox x:Name="ComboBoxKategoriaProduktow" Grid.Row="3" Grid.Column="1" Margin="0 10" SelectionChanged="NowyUkladZmianaKategorii">
                 <ComboBoxItem Content="Kategoria 1"/>
                 <ComboBoxItem Content="Kategoria 2"/>
                 <ComboBoxItem Content="Kategoria 3"/>
             </ComboBox>
-            <CheckBox x:Name="CzekboxDostepny" Grid.Row="4" Grid.Column="0" Margin="0 10" 
-                      Content="Produkt dostępny" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <CheckBox x:Name="CzekboxDostepnosciProduktu" Grid.Row="4" Grid.Column="0" Margin="0 10" 
+                      Content="Produkt niedostępny" HorizontalAlignment="Left" VerticalAlignment="Center" 
+                      Checked="ZmianaDostepnosci" Unchecked="ZmianaDostepnosci"/>
             <Button x:Name="PrzyciskDodaj" Grid.Row="5" Grid.Column="0" Margin="0 10"
-                    Grid.ColumnSpan="2" 
-                    Content="Dodaj" />
+                    Grid.ColumnSpan="2">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="pack://application:,,,/Images/plus.png" Width="16" Height="16" Margin="0,0,5,0" />
+                    <TextBlock Text="Dodaj produkt" />
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="EtykietaPodglad" Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Text="Podgląd" />
         </Grid>
         <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
             <Grid.RowDefinitions>

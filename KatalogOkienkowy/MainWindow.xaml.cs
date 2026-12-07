@@ -36,6 +36,7 @@ namespace KatalogOkienkowy
             //dopisek.Text = "a";
             //dopisek.FontSize = 14;
             //Glownystackpanel.Children.Add(dopisek);
+            PrzyciskDodaj.IsEnabled = false;
         }
         private void AktualizujStatystyki()
         {
@@ -90,6 +91,75 @@ namespace KatalogOkienkowy
             {
                 e.Cancel = true;
             }
+        }
+
+        private void NowyUkladZmianaKategorii(object sender, SelectionChangedEventArgs e)
+        {
+            if (ComboBoxKategoriaProduktow.SelectedItem is ComboBoxItem wybranaPozycja)
+            {
+                string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
+                GenerujPodglad();
+            }
+        }
+
+        private void ZmianaDostepnosci(object sender, RoutedEventArgs e)
+        {
+            if (CzekboxDostepnosciProduktu.IsChecked == true)
+            {
+                CzekboxDostepnosciProduktu.Content = "Produkt dostępny";
+            }
+            else
+            {
+                CzekboxDostepnosciProduktu.Content = "Produkt niedostępny";
+            }
+            GenerujPodglad();
+        }
+
+        private void ZmianaTekstu(object sender, TextChangedEventArgs e)
+        {
+            TextBox pole = (TextBox)sender;
+            if (pole == EtykietaCena || pole == EtykietaIlosc)
+            {
+                bool poprawneDane = true;
+
+                if (pole.Text == "")
+                {
+                    poprawneDane = false;
+                }
+                if (double.TryParse(pole.Text, out double wynik))
+                {
+                    if (wynik < 0)
+                    {
+                        poprawneDane = false;
+                    }
+                }
+                else
+                {
+                    poprawneDane = false;
+                }
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+                if (EtykietaNazwa.Background == Brushes.White && EtykietaCena.Background == Brushes.White && EtykietaIlosc.Background == Brushes.White)
+                {
+                    PrzyciskDodaj.IsEnabled = true;
+                }
+                else
+                {
+                    PrzyciskDodaj.IsEnabled = false;
+                }
+                GenerujPodglad();
+            }
+        }
+
+        public void GenerujPodglad()
+        {
+            string podgladProduktu = string.Empty;
+            podgladProduktu += $"Nazwa: {EtykietaNazwa.Text}\n";
+            podgladProduktu += $"Cena: {EtykietaCena.Text}\n";
+            podgladProduktu += $"Ilość: {EtykietaIlosc.Text}\n";
+            podgladProduktu += $"Kategoria: {ComboBoxKategoriaProduktow.SelectedItem?.ToString() ?? "Bez kategorii"}\n";
+            podgladProduktu += $"Dostępność: {CzekboxDostepnosciProduktu.Content}\n";
+            EtykietaPodglad.Text = podgladProduktu;
         }
     }
 }
