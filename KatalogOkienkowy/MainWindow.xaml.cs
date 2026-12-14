@@ -186,12 +186,36 @@ namespace KatalogOkienkowy
                 MessageBox.Show("Nie wybrano kategorii produktu.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
+            // zapis do kontrolki zamiast okienka - użytkownik nic nie musi klikać
+            EtykietaKomunikat.Text = $"Dodano produkt: {nazwa}";
             string kategoria = wybranaPozycja.Content.ToString() ?? "Brak kategorii";
             bool dostepny = CzekboxDostepnosciProduktu.IsChecked == true;
             Produkt nowyProdukt = new Produkt(nazwa, cena, kategoria, ilosc);
             nowyProdukt.Dostepny = dostepny;
             produkty.Add(nowyProdukt);
+            // AktualizujStatystyki();
+            WyczyscFormularz();
+        }
+        private void WyczyscFormularz()
+        {
+            EtykietaNazwa.Text = string.Empty;
+            EtykietaCena.Text = string.Empty;
+            EtykietaIlosc.Text = string.Empty;
+            ComboBoxKategoriaProduktow.SelectedIndex = -1;
+            CzekboxDostepnosciProduktu.IsChecked = false;
+            EtykietaPodglad.Text = string.Empty;
+            EtykietaNazwa.Focus();
+        }
+        // kliknięcie "Odśwież" - ponownie liczymy liczbę produktów i wartość magazynu
+        private void OdswiezStatystyki(object sender, RoutedEventArgs e)
+        {
             AktualizujStatystyki();
+        }
+        // kliknięcie "Wyczyść" - formularz wraca do stanu początkowego, komunikat znika
+        private void WyczyscKlik(object sender, RoutedEventArgs e)
+        {
+            WyczyscFormularz();
+            EtykietaKomunikat.Text = "";
         }
     }
 }
