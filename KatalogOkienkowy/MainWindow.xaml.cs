@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using KatalogOkienkowy3K;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -95,9 +96,9 @@ namespace KatalogOkienkowy
 
         private void NowyUkladZmianaKategorii(object sender, SelectionChangedEventArgs e)
         {
-            if (ComboBoxKategoriaProduktow.SelectedItem is ComboBoxItem wybranaPozycja)
+            if (ComboBoxKategoriaProduktow.SelectedItem is ComboBoxItem)
             {
-                string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
+                WalidujFormularz();
                 GenerujPodglad();
             }
         }
@@ -118,48 +119,79 @@ namespace KatalogOkienkowy
         private void ZmianaTekstu(object sender, TextChangedEventArgs e)
         {
             TextBox pole = (TextBox)sender;
-            if (pole == EtykietaCena || pole == EtykietaIlosc)
+
+            if (pole == EtykietaNazwa)
             {
-                bool poprawneDane = true;
-
-                if (pole.Text == "")
-                {
-                    poprawneDane = false;
-                }
-                if (double.TryParse(pole.Text, out double wynik))
-                {
-                    if (wynik < 0)
-                    {
-                        poprawneDane = false;
-                    }
-                }
-                else
-                {
-                    poprawneDane = false;
-                }
-                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
-
-                if (EtykietaNazwa.Background == Brushes.White && EtykietaCena.Background == Brushes.White && EtykietaIlosc.Background == Brushes.White)
-                {
-                    PrzyciskDodaj.IsEnabled = true;
-                }
-                else
-                {
-                    PrzyciskDodaj.IsEnabled = false;
-                }
-                GenerujPodglad();
+                pole.Background = string.IsNullOrWhiteSpace(pole.Text) ? Brushes.MistyRose : Brushes.White;
             }
+            else if (pole == EtykietaCena)
+            {
+                bool poprawnaCena = double.TryParse(pole.Text, out double cena) && cena >= 0;
+                pole.Background = poprawnaCena ? Brushes.White : Brushes.MistyRose;
+            }
+            else if (pole == EtykietaIlosc)
+            {
+                bool poprawnaIlosc = int.TryParse(pole.Text, out int ilosc) && ilosc >= 0;
+                pole.Background = poprawnaIlosc ? Brushes.White : Brushes.MistyRose;
+            }
+
+            WalidujFormularz();
+            GenerujPodglad();
+        }
+
+        private void WalidujFormularz()
+        {
+            bool poprawnaNazwa = !string.IsNullOrWhiteSpace(EtykietaNazwa.Text);
+            bool poprawnaCena = double.TryParse(EtykietaCena.Text, out double cena) && cena >= 0;
+            bool poprawnaIlosc = int.TryParse(EtykietaIlosc.Text, out int ilosc) && ilosc >= 0;
+            bool wybranoKategorie = ComboBoxKategoriaProduktow.SelectedItem is ComboBoxItem;
+
+            PrzyciskDodaj.IsEnabled = poprawnaNazwa && poprawnaCena && poprawnaIlosc && wybranoKategorie;
         }
 
         public void GenerujPodglad()
         {
+            string kategoria = ComboBoxKategoriaProduktow.SelectedItem is ComboBoxItem wybranaPozycja
+                ? wybranaPozycja.Content.ToString() ?? "Bez kategorii"
+                : "Bez kategorii";
+
             string podgladProduktu = string.Empty;
             podgladProduktu += $"Nazwa: {EtykietaNazwa.Text}\n";
             podgladProduktu += $"Cena: {EtykietaCena.Text}\n";
             podgladProduktu += $"Ilość: {EtykietaIlosc.Text}\n";
-            podgladProduktu += $"Kategoria: {ComboBoxKategoriaProduktow.SelectedItem?.ToString() ?? "Bez kategorii"}\n";
+            podgladProduktu += $"Kategoria: {kategoria}\n";
             podgladProduktu += $"Dostępność: {CzekboxDostepnosciProduktu.Content}\n";
             EtykietaPodglad.Text = podgladProduktu;
+        }
+        private void DodajProdukt(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(EtykietaNazwa.Text))
+            {
+                MessageBox.Show("Nazwa produktu nie może być pusta.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return; 
+            }
+            string nazwa = EtykietaNazwa.Text;
+            if (double.TryParse(EtykietaCena.Text, out double cena) == false || cena < 0)
+            {
+                MessageBox.Show("Cena produktu musi być liczbą nieujemną.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (int.TryParse(EtykietaIlosc.Text, out int ilosc) == false || ilosc < 0)
+            {
+                MessageBox.Show("Ilość produktu musi być liczbą całkowitą nieujemną.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (ComboBoxKategoriaProduktow.SelectedItem is not ComboBoxItem wybranaPozycja)
+            {
+                MessageBox.Show("Nie wybrano kategorii produktu.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            string kategoria = wybranaPozycja.Content.ToString() ?? "Brak kategorii";
+            bool dostepny = CzekboxDostepnosciProduktu.IsChecked == true;
+            Produkt nowyProdukt = new Produkt(nazwa, cena, kategoria, ilosc);
+            nowyProdukt.Dostepny = dostepny;
+            produkty.Add(nowyProdukt);
+            AktualizujStatystyki();
         }
     }
 }

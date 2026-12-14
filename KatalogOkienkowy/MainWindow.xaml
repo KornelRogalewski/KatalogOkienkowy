@@ -57,11 +57,11 @@
                 <ComboBoxItem Content="Kategoria 2"/>
                 <ComboBoxItem Content="Kategoria 3"/>
             </ComboBox>
-            <CheckBox x:Name="CzekboxDostepnosciProduktu" Grid.Row="4" Grid.Column="0" Margin="0 10" 
-                      Content="Produkt niedostępny" HorizontalAlignment="Left" VerticalAlignment="Center" 
+            <CheckBox x:Name="CzekboxDostepnosciProduktu" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0 10" 
+                      Content="Produkt niedostępny" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Checked="ZmianaDostepnosci" Unchecked="ZmianaDostepnosci"/>
             <Button x:Name="PrzyciskDodaj" Grid.Row="5" Grid.Column="0" Margin="0 10"
-                    Grid.ColumnSpan="2">
+                    Grid.ColumnSpan="2" Click="DodajProdukt">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="pack://application:,,,/Images/plus.png" Width="16" Height="16" Margin="0,0,5,0" />
                     <TextBlock Text="Dodaj produkt" />

@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection.PortableExecutable;
 using System.Text;
 
-namespace KatalogOkienkowy
+namespace KatalogOkienkowy3K
 {
     internal class Produkt
     {
@@ -48,6 +47,7 @@ namespace KatalogOkienkowy
         public string Kategoria { get; set; }
         public int Ilosc { get; private set; } // ilość nie może być zmieniana z zewnątrz, tylko w konstruktorze lub metodach klasy}
 
+        public bool Dostepny { get; set; } // dostępność produktu - można ustawić z zewnątrz
         // właściwość wyliczana - nie przechowujemy tego tylko liczymy na żywo
         public double WartoscMagazynu
         {
@@ -80,7 +80,8 @@ namespace KatalogOkienkowy
                 $"Kategoria: {Kategoria} | Ilość: {Ilosc,5} | Wartość magazynu: {WartoscMagazynu,10:f2} zł");
         }
         //ta metoda zwraca string z tymi samymi informacjami o produkcie, ale nie wypisuje ich na ekran
-        public string InformacjeOProdukcie()
+        //używamy przeciążenia żeby zmienić domyślne zachowanie metody ToString() która jest dziedziczona po klasie Object
+        public override string ToString()
         {
             return $"Nazwa: {Nazwa,-15}| Cena: {Cena,10:f2} zł | " +
                 $"Kategoria: {Kategoria} | Ilość: {Ilosc,5} | Wartość magazynu: {WartoscMagazynu,10:f2} zł";
@@ -95,12 +96,12 @@ namespace KatalogOkienkowy
             }
             return suma; //na koniec zwracamy sumę wartości magazynu
         }
-        //zwraca prawda jeśli ilość jest większa niż minimalny stan, czyli można zamówić produkt
+        //wariant funkcji liczącej sumę wartości magazynu dla listy produktów
         public static double ObliczWartoscMagazynu(List<Produkt> produkty)
         {
             return produkty.Sum(p => p.WartoscMagazynu); //na koniec zwracamy sumę wartości magazynu
         }
-
+        //zwraca prawda jeśli ilość jest większa niż minimalny stan, czyli można zamówić produkt
         public bool CzyMoznaZamowic()
         {
             return Ilosc > MinimalnyStan; // jeśli ilość jest większa niż minimalny stan, to można zamówić
@@ -127,14 +128,15 @@ namespace KatalogOkienkowy
             {
                 if (produkt.Nazwa == nazwa)
                 {
-                    return produkt;
+                    return produkt; //znaleźliśmy produkt o podanej nazwie, zwracamy go
                 }
             }
-            return null;
+            return null; //jeśli nie znaleźliśmy produktu o podanej nazwie, zwracamy null
         }
         public static Produkt ZnajdzPoNazwie(List<Produkt> produkty, string nazwa)
         {
-            return produkty.FirstOrDefault(p => p.Nazwa.Contains(nazwa, StringComparison.OrdinalIgnoreCase));
+            //zwróć pierwszy który znajdziesz z podobną nazwą (niezależnie od wielkości liter) lub null jeśli nie znajdziesz
+            return produkty.FirstOrDefault(p => p.Nazwa.Contains(nazwa, StringComparison.OrdinalIgnoreCase)); //zwraca pierwszy produkt o podanej nazwie lub null jeśli nie znaleziono
         }
     }
 }
